@@ -219,6 +219,8 @@ $('anim').onclick = () => { animating = !animating; $('anim').textContent = anim
 $('png').onclick = () => {
   const a = document.createElement('a'); a.download = `nebula-${params.seed}.png`; a.href = view.toDataURL('image/png'); a.click();
 };
+// Recording needs the animation running for the full 10 s, so both buttons are locked until it ends.
+const lockControls = on => { $('rec').disabled = $('anim').disabled = on; };
 $('rec').onclick = () => {
   if (!window.MediaRecorder) { status('recording is not supported in this browser'); return; }
   const rec = new MediaRecorder(view.captureStream(30), { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm', videoBitsPerSecond: 12e6 });
@@ -226,10 +228,10 @@ $('rec').onclick = () => {
   rec.onstop = () => {
     const a = document.createElement('a'); a.download = `nebula-${params.seed}.webm`;
     a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })); a.click();
-    animating = false; $('anim').textContent = 'Animate'; status('recording saved');
+    animating = false; $('anim').textContent = 'Animate'; lockControls(false); status('recording saved');
   };
   animating = true; $('anim').textContent = 'Stop'; t0 = performance.now(); loop();
-  rec.start(); status('recording 10 s…'); setTimeout(() => rec.stop(), 10000);
+  rec.start(); lockControls(true); status('recording 10 s…'); setTimeout(() => rec.stop(), 10000);
 };
 $('share').onclick = async () => {
   const url = location.href.split('#')[0] + '#' + toHash(readUI());
